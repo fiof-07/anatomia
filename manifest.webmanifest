@@ -1,0 +1,15 @@
+{
+  "name": "Parziale di Anatomia",
+  "short_name": "Anatomia",
+  "description": "Teoria, schemi, flashcard, quiz e simulazione d'esame per il parziale di Anatomia.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2f6f9f",
+  "icons": [
+    { "src": "assets/icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
