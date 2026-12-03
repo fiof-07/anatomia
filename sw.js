@@ -1,6 +1,6 @@
 /* Service worker: salva il sito sul telefono così l'app funziona anche offline.
    Quando cambi un file, aumenta VERSIONE per far scaricare la nuova copia. */
-var VERSIONE = 'anatomia-v1';
+var VERSIONE = 'anatomia-v2';
 var FILE = [
   './',
   'manifest.webmanifest',
@@ -21,6 +21,7 @@ var FILE = [
   'js/data/arto-superiore.js',
   'js/data/cardiovascolare.js',
   'js/data/digerente.js',
+  'js/data/nervoso.js',
   'js/data/respiratorio.js',
   'js/data/urinario.js',
   'js/pwa.js'

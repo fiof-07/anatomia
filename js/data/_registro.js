@@ -74,6 +74,33 @@
     return e;
   };
 
+  /* ---------- fonte dei contenuti (solo per le sezioni con integrazioni: true) ----------
+     Ogni blocco di teoria, flashcard, domanda o trappola può avere fonte: 'integrazione';
+     senza il campo vale 'testo' (cioè viene dal materiale del corso). */
+  U.eIntegrazione = function (x, predefinita) {
+    return ((x && x.fonte) || predefinita || 'testo') === 'integrazione';
+  };
+  U.badgeFonte = function (arg, x, predefinita) {
+    if (!arg || !arg.integrazioni) return '';
+    return U.eIntegrazione(x, predefinita)
+      ? '<span class="badge-fonte badge-integrazione" title="Argomento preso da altre fonti affidabili">➕ Integrazione</span>'
+      : '<span class="badge-fonte badge-testo" title="Argomento del tuo materiale">📘 Dal tuo testo</span>';
+  };
+  /* Filtro "solo il mio testo", ricordato per sezione. */
+  U.soloTesto = function (arg) {
+    if (!arg || !arg.integrazioni) return false;
+    try { return localStorage.getItem('anatomia-filtro-' + arg.id) === 'testo'; } catch (e) { return false; }
+  };
+  U.impostaSoloTesto = function (arg, valore) {
+    try { localStorage.setItem('anatomia-filtro-' + arg.id, valore ? 'testo' : 'tutto'); } catch (e) { /* niente */ }
+  };
+  /* Indici degli elementi di una lista che rispettano il filtro. */
+  U.indiciFiltrati = function (arg, lista, soloTesto) {
+    var out = [];
+    lista.forEach(function (x, i) { if (!soloTesto || !U.eIntegrazione(x)) out.push(i); });
+    return out;
+  };
+
   U.movimentoRidotto = function () {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };

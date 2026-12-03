@@ -40,7 +40,7 @@
       carta.type = 'button';
       carta.setAttribute('aria-label', 'Carta: tocca per girarla');
       carta.innerHTML =
-        '<span class="flashcard-faccia flashcard-fronte"><span class="flashcard-tag">Domanda</span><span class="flashcard-testo">' + U.fmt(c.fronte) + '</span><span class="flashcard-hint">Tocca per girare ↻</span></span>' +
+        '<span class="flashcard-faccia flashcard-fronte"><span class="flashcard-tag">Domanda</span>' + U.badgeFonte(argomento, c) + '<span class="flashcard-testo">' + U.fmt(c.fronte) + '</span><span class="flashcard-hint">Tocca per girare ↻</span></span>' +
         '<span class="flashcard-faccia flashcard-retro"><span class="flashcard-tag">Risposta</span><span class="flashcard-testo">' + U.fmt(c.retro) + '</span></span>';
       carta.addEventListener('click', function () {
         var girata = carta.classList.toggle('girata');

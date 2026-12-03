@@ -9,19 +9,21 @@
   var NUMERI = [15, 30, 45];
 
   /* ---------- estrazione bilanciata ---------- */
-  function pesca(argomenti, n) {
-    var quote = {}, restanti = n, attivi = argomenti.slice();
-    argomenti.forEach(function (a) { quote[a.id] = 0; });
+  /* soloTesto: esclude le domande con fonte 'integrazione' */
+  function disponibiliDi(a, soloTesto) { return U.indiciFiltrati(a, a.quiz, soloTesto); }
+  function pesca(argomenti, n, soloTesto) {
+    var quote = {}, pool = {}, restanti = n, attivi = argomenti.slice();
+    argomenti.forEach(function (a) { quote[a.id] = 0; pool[a.id] = disponibiliDi(a, soloTesto); });
     // distribuisce a giro, saltando chi ha esaurito le domande
     while (restanti > 0 && attivi.length) {
       U.mescola(attivi).forEach(function (a) {
-        if (restanti > 0 && quote[a.id] < a.quiz.length) { quote[a.id]++; restanti--; }
+        if (restanti > 0 && quote[a.id] < pool[a.id].length) { quote[a.id]++; restanti--; }
       });
-      attivi = attivi.filter(function (a) { return quote[a.id] < a.quiz.length; });
+      attivi = attivi.filter(function (a) { return quote[a.id] < pool[a.id].length; });
     }
     var scelte = [];
     argomenti.forEach(function (a) {
-      U.mescola(a.quiz.map(function (_, i) { return i; })).slice(0, quote[a.id]).forEach(function (i) {
+      U.mescola(pool[a.id]).slice(0, quote[a.id]).forEach(function (i) {
         var q = a.quiz[i];
         scelte.push({
           arg: a, idx: i, q: q, risposta: null,
@@ -87,9 +89,17 @@
       disponibili.forEach(function (a) {
         var l = U.el('label', 'esame-scelta');
         l.style.setProperty('--accento', a.colore);
-        l.innerHTML = '<input type="checkbox" name="arg" value="' + a.id + '" checked> <span>' + U.escape(a.numero + '. ' + a.titolo) + ' <small>(' + a.quiz.length + ' domande)</small></span>';
+        var nTesto = disponibiliDi(a, true).length;
+        l.innerHTML = '<input type="checkbox" name="arg" value="' + a.id + '" checked> <span>' + U.escape(a.numero + '. ' + a.titolo) + ' <small>(' + a.quiz.length + ' domande' +
+          (a.integrazioni ? ', ' + nTesto + ' sul tuo testo' : '') + ')</small></span>';
         fs1.appendChild(l);
       });
+      var conIntegrazioni = disponibili.some(function (a) { return a.integrazioni; });
+      if (conIntegrazioni) {
+        var li = U.el('label', 'esame-scelta esame-escludi');
+        li.innerHTML = '<input type="checkbox" name="escludi"> <span><strong>Escludi le integrazioni ➕</strong> <small>(solo domande 📘 dal tuo testo)</small></span>';
+        fs1.appendChild(li);
+      }
       var fs2 = U.el('fieldset', 'esame-gruppo');
       fs2.innerHTML = '<legend>Numero di domande</legend>';
       NUMERI.forEach(function (n, i) {
@@ -106,8 +116,10 @@
         if (!ids.length) { avviso.textContent = 'Scegli almeno un argomento.'; return; }
         var n = +card.querySelector('input[name="numero"]:checked').value;
         var scelti = disponibili.filter(function (a) { return ids.indexOf(a.id) >= 0; });
-        var tot = scelti.reduce(function (s, a) { return s + a.quiz.length; }, 0);
-        domande = pesca(scelti, Math.min(n, tot));
+        var esc = card.querySelector('input[name="escludi"]');
+        var soloTesto = !!(esc && esc.checked);
+        var tot = scelti.reduce(function (s, a) { return s + disponibiliDi(a, soloTesto).length; }, 0);
+        domande = pesca(scelti, Math.min(n, tot), soloTesto);
         pos = 0; conferma = false; inPausa = false;
         rimanente = domande.length * SECONDI_PER_DOMANDA;
         svolgi();
@@ -183,7 +195,7 @@
       var d = domande[pos];
       var card = U.el('div', 'card quiz-card esame-domanda');
       card.style.setProperty('--accento', d.arg.colore);
-      card.appendChild(U.el('p', 'esame-meta', 'Domanda ' + (pos + 1) + ' di ' + domande.length + ' · <span class="pillola">' + U.escape(d.arg.titolo) + '</span>'));
+      card.appendChild(U.el('p', 'esame-meta', 'Domanda ' + (pos + 1) + ' di ' + domande.length + ' · <span class="pillola">' + U.escape(d.arg.titolo) + '</span> ' + U.badgeFonte(d.arg, d.q)));
       card.appendChild(U.el('h3', 'quiz-domanda', U.fmt(d.q.domanda)));
       var corpo = U.el('div', 'quiz-corpo');
       card.appendChild(corpo);
@@ -336,7 +348,7 @@
         var dove = window.Ricerca.capitoloPer(d.arg, d.q.spiegazione, d.q.domanda + ' ' + testoCorretto(d));
         var link = '#/' + d.arg.id + '/teoria/' + dove.cap + (dove.termine ? '?q=' + encodeURIComponent(dove.termine) : '');
         c.innerHTML =
-          '<p class="esame-meta"><strong>' + (ok ? '✓' : '✗') + ' Domanda ' + (i + 1) + '</strong> · <span class="pillola">' + U.escape(d.arg.titolo) + '</span></p>' +
+          '<p class="esame-meta"><strong>' + (ok ? '✓' : '✗') + ' Domanda ' + (i + 1) + '</strong> · <span class="pillola">' + U.escape(d.arg.titolo) + '</span> ' + U.badgeFonte(d.arg, d.q) + '</p>' +
           '<h3 class="quiz-domanda">' + U.fmt(d.q.domanda) + '</h3>' +
           '<p><span class="box-etichetta">La tua risposta:</span> ' + U.fmt(testoRisposta(d, d.risposta)) + '</p>' +
           (ok ? '' : '<p><span class="box-etichetta">Risposta corretta:</span> ' + U.fmt(testoCorretto(d)) + '</p>') +

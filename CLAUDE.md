@@ -1,6 +1,7 @@
 # Parziale di Anatomia — sito di studio
 
-Sito statico per preparare il parziale di Anatomia. Fonte unica dei contenuti: `materiale/anatomia.pdf`.
+Sito statico per preparare il parziale di Anatomia. Fonte dei contenuti: `materiale/anatomia.pdf`;
+per la sezione `nervoso` la fonte principale è `materiale/neuro.pdf` (vedi l'eccezione più sotto).
 
 ## Come si apre
 - Doppio clic su `index.html` (protocollo `file://`), oppure
@@ -29,6 +30,7 @@ js/app.js                   router a hash + rendering pagine (caricato per ultim
 manifest.webmanifest, sw.js  app installabile; sw.js elenca i file da tenere offline
 assets/svg/, assets/icone/  grafica statica
 materiale/anatomia.pdf      fonte dei contenuti
+materiale/neuro.pdf         fonte della sezione nervoso
 ```
 Rotte: `#/` (home), `#/<id>` (= teoria), `#/<id>/<scheda>` con scheda ∈ `teoria | schemi | flashcard | quiz | esame | trappole`,
 `#/<id>/teoria/<capitolo>?q=<termine>` (salto ed evidenziazione), `#/<id>/flashcard/<indice>`,
@@ -48,6 +50,17 @@ Pubblicazione: repository GitHub `fiof-07/anatomia` (GitHub Pages, ramo `main`),
 5. **Schemi SVG originali e semplici.** Ogni struttura ha `data-part` in kebab-case. Etichette leggibili su telefono (testo ≥ 18 unità in un viewBox largo ~400–600, tratto spesso, contrasto alto).
 6. **Ogni domanda di quiz ha una `spiegazione`** coerente con la teoria dello stesso argomento.
 
+### Eccezione: sezione `nervoso` (Sistema nervoso)
+Solo per questa sezione il testo (`materiale/neuro.pdf`) può essere **integrato** con altre fonti affidabili
+(conoscenze universitarie di anatomia; OpenStax Anatomy and Physiology 2e e Wikipedia se raggiungibili).
+- Ogni blocco ha un badge **📘 Dal tuo testo** o **➕ Integrazione**: si ottiene con `fonte: 'integrazione'` sul blocco
+  (o sul capitolo, come valore predefinito); senza campo vale "testo". La sezione ha `integrazioni: true`.
+- In cima alla sezione un filtro permette di vedere tutto o solo il testo.
+- Le integrazioni completano e collegano il testo: livello primo anno, frasi brevi, mai la parte principale.
+- Anche flashcard, quiz, domande d'esame e trappole hanno `fonte`; la simulazione d'esame può escludere le integrazioni.
+- Le fonti usate stanno in `fonti: [{ nome, dettaglio, url }]` (+ `notaFonti`) e compaiono nella pagina Note del prof.
+- Le regole 2–6 restano valide; dove il testo diverge dai manuali resta il box `verifica`.
+
 ## Formato dati
 Tutti i campi testuali accettano `**grassetto**`. L'HTML viene sempre fatto escape: non inserire tag nei testi (tranne `svg` e `icona`, che sono markup SVG).
 
@@ -65,7 +78,9 @@ ANATOMIA.registra({
       { tipo: 'sottotitolo', testo: '…' },             // titoletto interno al capitolo
       { tipo: 'lista', ordinata: false, voci: ['…', '…'] },
       { tipo: 'ricorda', testo: '…' },                 // box "Ricorda"
-      { tipo: 'verifica', testo: 'dato del PDF', testi: 'versione dei testi standard' } // box ⚠️
+      { tipo: 'verifica', testo: 'dato del PDF', testi: 'versione dei testi standard' }, // box ⚠️
+      { tipo: 'tabella', titolo: '…', intestazioni: ['A', 'B'], righe: [['…', '…']] },   // su telefono diventa a schede
+      { tipo: 'collegamento', testo: '…', link: 'cardiovascolare/teoria/11', etichetta: '…' } // rimando a un'altra sezione
     ]}
   ],
 
@@ -78,6 +93,7 @@ ANATOMIA.registra({
           { evidenzia: ['esofago'], didascalia: '…' },
           { evidenzia: ['corpo'], percorso: 'path-cibo', didascalia: '…' },  // pallino lungo <path id="path-cibo">
           { evidenzia: ['x'], percorso: ['p1', 'p2'], da: 0.2, a: 0.6, didascalia: '…' }, // più pallini insieme, tratto 20%→60%
+          { evidenzia: ['x'], slider: 60, durataSlider: 1500, didascalia: '…' },  // porta lo slider (o l'interruttore: indice) a quel valore
           { evidenzia: [], percorso: ['p1', 'p2'], colore: ['venoso', 'arterioso'], // colore del pallino (uno o per pallino)
             durata: 3000,                                   // ms del movimento (pause visibili); Play aspetta di conseguenza
             stati: { aperta: ['valvola-x'], chiusa: ['valvola-y'], contratta: ['atrio-z'], piena: ['coronarie'] },
@@ -94,12 +110,14 @@ ANATOMIA.registra({
   ],
   // descrizione delle parti: "\n" va a capo (es. Origine / Inserzione / Azione).
   // Valvole con stati aperta/chiusa: aggiungere pathLength="100" al path (il varco usa stroke-dasharray).
-  // Colori dei pallini (campo `colore`): venoso, arterioso, o2, co2, preurina, p-rbc, p-prot, p-alb, p-acqua.
+  // Colori dei pallini (campo `colore`): venoso, arterioso, o2, co2, preurina, p-rbc, p-prot, p-alb, p-acqua, liquor, impulso.
+  // Stati extra: acceso (bordo spesso + alone), rilassata (tratteggio). Viste alternative nello stesso SVG:
+  // gruppi <g data-vista="…"> mostrati/nascosti da applica con la classe `vista-nascosta`.
   // Percorsi di flusso sempre animati: <path class="flusso aria|bolo"> + classe "visibile" (es. impostata da applica).
   // Nell'SVG: le etichette stanno in <g class="etichette"> (vengono nascoste in modalità autointerrogazione);
   // i path delle animazioni hanno un id e class="percorso" (invisibili finché non servono).
   // Classi delle parti (vedi css/style.css): forme piene `tono-2`, `tono-3`, `scuro`, `fondo`,
-  // colori di categoria `colore-1…4`, sangue `venoso` / `arterioso`, `velato` (semitrasparente), `tratteggiato`;
+  // colori di categoria `colore-1…6`, sangue `venoso` / `arterioso`, `velato` (semitrasparente), `tratteggiato`;
   // parti fatte di solo tratto (tubi, dotti, pieghe) `tratto` + spessore `w3…w34` (+ `marcato` per tratti scuri);
   // margini tratteggiati `linea`. Un <g data-part> colora tutti i figli; dentro un <g> si può aggiungere
   // <rect class="hit"> trasparente per allargare l'area di tocco.

@@ -150,6 +150,7 @@
     var animazioni = (!modoQuiz && schema.animazioni) ? schema.animazioni : [];
     var anim = null, passo = -1, timerPlay = null, rafPallino = null;
     var pallini = [], ctrl = null, statiApplicati = [];
+    var impostaSlider = null;   // impostato più sotto se lo schema ha uno slider o un interruttore
 
     if (animazioni.length) {
       ctrl = U.el('div', 'animazione');
@@ -231,6 +232,8 @@
           perParte(id, function (n) { n.classList.add('stato-' + nome); statiApplicati.push([n, 'stato-' + nome]); });
         });
       });
+      // un passo può anche portare lo slider (o l'interruttore) a un valore: slider: 60
+      if (p.slider != null && impostaSlider) impostaSlider(p.slider, p.durataSlider || 1200);
       if (p.percorso) muoviPallini([].concat(p.percorso), p.da == null ? 0 : p.da, p.a == null ? 1 : p.a, p.colore, p.durata || DURATA_PALLINO);
       aggiornaControlli();
     }
@@ -342,6 +345,7 @@
         };
         radice.appendChild(boxInt);
         scegliOpzione(valoreIniziale);
+        impostaSlider = function (i) { scegliOpzione(i); };
       } else {
         var boxSl = U.el('div', 'slider');
         var idIn = 'slider-' + schema.id;
@@ -388,6 +392,24 @@
           rafSweep = requestAnimationFrame(frame);
         });
         aggiorna();
+        var rafPasso = null;
+        impostaSlider = function (v, durata) {
+          fermaSweep();
+          if (rafPasso) cancelAnimationFrame(rafPasso);
+          var da = +input.value;
+          if (U.movimentoRidotto() || da === v) { input.value = v; aggiorna(); return; }
+          var inizio = null;
+          var frame = function (ts) {
+            if (!document.body.contains(radice)) return;
+            if (inizio === null) inizio = ts;
+            var t = Math.min(1, (ts - inizio) / durata);
+            var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            input.value = Math.round(da + (v - da) * e);
+            aggiorna();
+            rafPasso = t < 1 ? requestAnimationFrame(frame) : null;
+          };
+          rafPasso = requestAnimationFrame(frame);
+        };
       }
     }
 

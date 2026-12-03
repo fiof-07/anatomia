@@ -6,7 +6,8 @@
   var U = window.ANATOMIA.util;
   var ETICHETTE_TIPO = { multipla: 'Risposta multipla', verofalso: 'Vero o falso', associa: 'Abbina', clicca: 'Indica sullo schema' };
 
-  /* opzioni: { indici: [..] sottoinsieme da proporre, registra: false per non aggiornare il punteggio migliore } */
+  /* opzioni: { indici: [..] sottoinsieme da proporre, registra: false per non aggiornare il punteggio migliore,
+               completo: true/false per dire se il sottoinsieme vale come quiz completo } */
   function crea(contenitore, argomento, opzioni) {
     opzioni = opzioni || {};
     var tutte = argomento.quiz;
@@ -29,6 +30,7 @@
       var testa = U.el('div', 'quiz-testa');
       testa.appendChild(U.el('span', 'quiz-contatore', 'Domanda ' + (pos + 1) + ' di ' + ordine.length));
       testa.appendChild(U.el('span', 'pillola', ETICHETTE_TIPO[q.tipo] || q.tipo));
+      if (argomento.integrazioni) testa.insertAdjacentHTML('beforeend', U.badgeFonte(argomento, q));
       radice.appendChild(testa);
       radice.appendChild(window.Progresso.barra(Math.round((pos / ordine.length) * 100), 'Avanzamento quiz'));
 
@@ -225,7 +227,7 @@
       }
       var bTutto = U.el('button', 'btn', opzioni.indici ? 'Ripeti da capo' : 'Ripeti tutto il quiz');
       bTutto.type = 'button';
-      bTutto.addEventListener('click', function () { avvia(iniziali, !opzioni.indici); });
+      bTutto.addEventListener('click', function () { avvia(iniziali, completoIniziale); });
       azioni.appendChild(bTutto);
       card.appendChild(azioni);
       radice.innerHTML = '';
@@ -233,7 +235,8 @@
     }
 
     var iniziali = opzioni.indici ? opzioni.indici.slice() : tutte.map(function (_, i) { return i; });
-    avvia(iniziali, !opzioni.indici);
+    var completoIniziale = opzioni.completo != null ? opzioni.completo : !opzioni.indici;
+    avvia(iniziali, completoIniziale);
   }
 
   window.Quiz = { crea: crea };

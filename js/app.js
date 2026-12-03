@@ -196,6 +196,26 @@
     });
     main.appendChild(nav);
 
+    var solo = U.soloTesto(arg);
+    if (arg.integrazioni && ['teoria', 'flashcard', 'quiz', 'esame', 'trappole'].indexOf(scheda.id) >= 0) {
+      var filtro = U.el('div', 'filtro-fonte');
+      filtro.setAttribute('role', 'group');
+      filtro.setAttribute('aria-label', 'Che cosa vuoi vedere');
+      filtro.appendChild(U.el('span', 'filtro-etichetta', 'Mostra:'));
+      [[false, 'Tutto (📘 + ➕)'], [true, '📘 Solo il mio testo']].forEach(function (x) {
+        var b = U.el('button', 'btn btn-piccolo' + (solo === x[0] ? ' btn-primario' : ''), x[1]);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(solo === x[0]));
+        b.addEventListener('click', function () {
+          if (solo === x[0]) return;
+          U.impostaSoloTesto(arg, x[0]);
+          naviga();
+        });
+        filtro.appendChild(b);
+      });
+      main.appendChild(filtro);
+    }
+
     var corpo = U.el('section', 'corpo-scheda');
     corpo.setAttribute('aria-label', scheda.nome);
     main.appendChild(corpo);
@@ -234,6 +254,20 @@
       }
       case 'ricorda':
         return U.el('aside', 'box box-ricorda', '<p class="box-titolo">💡 Ricorda</p><p>' + U.fmt(b.testo) + '</p>');
+      case 'tabella': {
+        var wrap = U.el('div', 'tabella-wrap');
+        var t = '<table class="tabella">' + (b.titolo ? '<caption>' + U.fmt(b.titolo) + '</caption>' : '') +
+          '<thead><tr>' + b.intestazioni.map(function (h) { return '<th scope="col">' + U.fmt(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          b.righe.map(function (r) {
+            return '<tr>' + r.map(function (c, k) { return '<td data-l="' + U.escape(String(b.intestazioni[k]).replace(/\*\*/g, '')) + '">' + U.fmt(c) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table>';
+        wrap.innerHTML = t;
+        return wrap;
+      }
+      case 'collegamento':
+        return U.el('aside', 'box box-collegamento',
+          '<p class="box-titolo">🔗 Collegamento</p><p>' + U.fmt(b.testo) + '</p>' +
+          '<p><a href="#/' + U.escape(b.link) + '">' + U.escape(b.etichetta || 'Vai →') + ' →</a></p>');
       case 'verifica':
         return U.el('aside', 'box box-verifica',
           '<p class="box-titolo">⚠️ Da verificare sul libro</p>' +
@@ -261,12 +295,18 @@
         }, 60);
       };
     }
+    var solo = U.soloTesto(arg);
+    function visibile(cap) {
+      return !solo || (cap.blocchi || []).some(function (b) { return !U.eIntegrazione(b, cap.fonte); });
+    }
     if (arg.teoria.length > 1) {
       var indice = U.el('nav', 'indice card rivela');
       indice.setAttribute('aria-label', 'Indice dei capitoli');
       var ol = U.el('ol');
       arg.teoria.forEach(function (cap, i) {
+        if (!visibile(cap)) return;
         var li = U.el('li');
+        li.value = i + 1;
         var a = U.el('a', '', U.escape(cap.titolo));
         a.href = '#/' + arg.id + '/teoria';
         a.addEventListener('click', function (e) {
@@ -282,10 +322,27 @@
     }
 
     arg.teoria.forEach(function (cap, i) {
+      if (!visibile(cap)) return;
       var art = U.el('article', 'card capitolo rivela');
       art.id = 'cap-' + i;
       art.appendChild(U.el('h2', '', '<span class="capitolo-num">' + (i + 1) + '</span>' + U.escape(cap.titolo)));
-      (cap.blocchi || []).forEach(function (b) { art.appendChild(blocco(b)); });
+      if (!arg.integrazioni) {
+        (cap.blocchi || []).forEach(function (b) { art.appendChild(blocco(b)); });
+      } else {
+        // blocchi consecutivi con la stessa fonte stanno in un gruppo con un solo badge
+        var gruppo = null, fonteGruppo = null;
+        (cap.blocchi || []).forEach(function (b) {
+          var integ = U.eIntegrazione(b, cap.fonte);
+          if (solo && integ) return;
+          if (!gruppo || fonteGruppo !== integ) {
+            fonteGruppo = integ;
+            gruppo = U.el('div', 'gruppo-fonte ' + (integ ? 'gruppo-integrazione' : 'gruppo-testo'));
+            gruppo.innerHTML = U.badgeFonte(arg, b, cap.fonte);
+            art.appendChild(gruppo);
+          }
+          gruppo.appendChild(blocco(b));
+        });
+      }
 
       var letto = !!stato.teoria[i];
       var btn = U.el('button', 'btn btn-letto' + (letto ? ' fatto' : ''), letto ? '✓ Letto' : 'Segna come letto');
@@ -319,14 +376,18 @@
 
   function flashcard(arg, corpo, rotta) {
     var inizio = rotta.extra != null && !isNaN(+rotta.extra) ? +rotta.extra : null;
-    window.Flashcard.crea(corpo, arg, { inizio: inizio });
+    var indici = U.soloTesto(arg) ? U.indiciFiltrati(arg, arg.flashcard, true) : null;
+    if (indici && inizio != null && indici.indexOf(inizio) < 0) inizio = null;
+    window.Flashcard.crea(corpo, arg, { inizio: inizio, indici: indici });
     corpo.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.btn')) aggiornaProgressoTesta(arg);
     });
   }
 
   function quiz(arg, corpo) {
-    window.Quiz.crea(corpo, arg);
+    var indici = U.soloTesto(arg) ? U.indiciFiltrati(arg, arg.quiz, true) : null;
+    window.Quiz.crea(corpo, arg, indici ? { indici: indici, completo: false } : null);
+    if (indici) corpo.insertBefore(U.el('p', 'nota', 'Stai vedendo solo le domande sul tuo testo: il punteggio migliore si salva solo con il quiz completo.'), corpo.firstChild);
     corpo.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.btn')) aggiornaProgressoTesta(arg);
     });
@@ -335,8 +396,11 @@
   function esame(arg, corpo) {
     var stato = window.Progresso.stato(arg.id);
     corpo.appendChild(U.el('p', 'sottotitolo', 'Rispondi a voce o per iscritto, poi confronta con la risposta modello e controlla di aver citato i punti chiave.'));
+    var soloE = U.soloTesto(arg);
     arg.domandeEsame.forEach(function (d, i) {
+      if (soloE && U.eIntegrazione(d)) return;
       var card = U.el('article', 'card domanda-esame rivela');
+      if (arg.integrazioni) card.appendChild(U.el('div', 'riga-badge', U.badgeFonte(arg, d)));
       card.appendChild(U.el('h2', '', '<span class="capitolo-num">' + (i + 1) + '</span>' + U.fmt(d.domanda)));
       var risposta = U.el('div', 'risposta-modello');
       risposta.id = 'risposta-' + i;
@@ -364,10 +428,12 @@
 
   function trappole(arg, corpo) {
     corpo.appendChild(U.el('p', 'sottotitolo', 'Coppie di concetti che all\'esame si confondono facilmente.'));
+    var soloT = U.soloTesto(arg);
     arg.trappole.forEach(function (t) {
+      if (soloT && U.eIntegrazione(t)) return;
       var termini = t.termini || [t.a, t.b];
       var card = U.el('article', 'card trappola rivela');
-      card.innerHTML =
+      card.innerHTML = (arg.integrazioni ? '<div class="riga-badge">' + U.badgeFonte(arg, t) + '</div>' : '') +
         '<div class="trappola-coppia">' +
         termini.map(function (x) { return '<span class="trappola-termine">' + U.fmt(x) + '</span>'; })
           .join('<span class="trappola-vs" aria-label="contro">vs</span>') +
@@ -406,7 +472,7 @@
       var area = U.el('div', 'ripasso-area');
       if (err.length) {
         card.appendChild(U.el('h3', 'sottotitolo-capitolo', err.length + (err.length === 1 ? ' domanda sbagliata' : ' domande sbagliate')));
-        card.appendChild(U.el('ul', 'lista ripasso-lista', err.map(function (i) { return '<li>' + U.fmt(arg.quiz[i].domanda) + '</li>'; }).join('')));
+        card.appendChild(U.el('ul', 'lista ripasso-lista', err.map(function (i) { return '<li>' + U.fmt(arg.quiz[i].domanda) + ' ' + U.badgeFonte(arg, arg.quiz[i]) + '</li>'; }).join('')));
         var bq = U.el('button', 'btn btn-primario', 'Rifai queste domande');
         bq.type = 'button';
         bq.addEventListener('click', function () {
@@ -417,8 +483,8 @@
         card.appendChild(bq);
       }
       if (rip.length) {
-        card.appendChild(U.el('h3', 'sottotitolo-capitolo', rip.length + (rip.length === 1 ? ' flashcard da ripassare' : ' flashcard da ripassare')));
-        card.appendChild(U.el('ul', 'lista ripasso-lista', rip.map(function (i) { return '<li>' + U.fmt(arg.flashcard[i].fronte) + '</li>'; }).join('')));
+        card.appendChild(U.el('h3', 'sottotitolo-capitolo', rip.length + ' flashcard da ripassare'));
+        card.appendChild(U.el('ul', 'lista ripasso-lista', rip.map(function (i) { return '<li>' + U.fmt(arg.flashcard[i].fronte) + ' ' + U.badgeFonte(arg, arg.flashcard[i]) + '</li>'; }).join('')));
         var bf = U.el('button', 'btn', 'Ripassa queste carte');
         bf.type = 'button';
         bf.addEventListener('click', function () {
@@ -498,7 +564,7 @@
       sez.appendChild(U.el('h2', 'glossario-titolo', l));
       var dl = U.el('dl', 'glossario-lista');
       lettere[l].forEach(function (v) {
-        var dt = U.el('dt', '', '<a href="#/' + v.arg.id + '/teoria/' + v.cap + '?q=' + encodeURIComponent(v.termine) + '">' + U.escape(v.termine) + '</a> ' + badge(v.arg));
+        var dt = U.el('dt', '', '<a href="#/' + v.arg.id + '/teoria/' + v.cap + '?q=' + encodeURIComponent(v.termine) + '">' + U.escape(v.termine) + '</a> ' + badge(v.arg) + (v.integrazione ? ' <span class="badge-fonte badge-integrazione" title="Integrazione">➕</span>' : ''));
         dl.appendChild(dt);
         dl.appendChild(U.el('dd', '', U.escape(v.definizione)));
       });
@@ -509,7 +575,7 @@
 
   function paginaNote() {
     var note = window.Ricerca.note();
-    testaPagina('Note del prof', 'Tutti i punti in cui il dato del PDF è diverso da quello dei testi standard (' + note.length + ' note). Controllali sul libro prima dell\'esame.');
+    testaPagina('Note del prof', 'Tutti i punti in cui il dato del PDF è diverso da quello dei testi standard (' + note.length + ' note). Controllali sul libro prima dell\'esame. In fondo trovi le fonti usate per le integrazioni ➕.');
     A.elenco().forEach(function (arg) {
       var mie = note.filter(function (n) { return n.arg.id === arg.id; });
       if (!mie.length) return;
@@ -524,6 +590,18 @@
           '<p><a href="#/' + arg.id + '/teoria/' + n.cap + '">Vai al capitolo →</a></p>');
         sez.appendChild(box);
       });
+      main.appendChild(sez);
+    });
+    A.elenco().forEach(function (arg) {
+      if (!arg.fonti || !arg.fonti.length) return;
+      var sez = U.el('section', 'card note-sezione note-fonti rivela');
+      sez.style.setProperty('--accento', arg.colore);
+      sez.appendChild(U.el('h2', '', 'Fonti delle integrazioni ➕ ' + badge(arg)));
+      if (arg.notaFonti) sez.appendChild(U.el('p', '', U.fmt(arg.notaFonti)));
+      sez.appendChild(U.el('ul', 'lista', arg.fonti.map(function (f) {
+        return '<li><strong>' + U.escape(f.nome) + '</strong>' + (f.dettaglio ? ': ' + U.fmt(f.dettaglio) : '') +
+          (f.url ? ' — <a href="' + U.escape(f.url) + '" rel="noopener" target="_blank">' + U.escape(f.url.replace(/^https?:\/\//, '')) + '</a>' : '') + '</li>';
+      }).join('')));
       main.appendChild(sez);
     });
   }

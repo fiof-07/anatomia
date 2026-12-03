@@ -193,6 +193,7 @@
         ]},
         { tipo: 'sottotitolo', testo: 'Il controllo nervoso' },
         { tipo: 'p', testo: 'Il battito nasce **dentro il miocardio**, ma il **sistema nervoso autonomo** ne modula la frequenza. Il **simpatico la aumenta** (attività fisica, bisogno di più ossigeno). Il **parasimpatico la diminuisce** (riposo, sonno, risparmio energetico).' },
+        { tipo: 'collegamento', testo: 'Simpatico e parasimpatico, con i loro effetti su tutti gli organi, sono spiegati nella sezione **Sistema nervoso**.', link: 'nervoso/teoria/0', etichetta: 'Sistema nervoso → Organizzazione' },
         { tipo: 'sottotitolo', testo: 'Pacemaker e defibrillatore' },
         { tipo: 'p', testo: 'Si impiantano in genere in una **tasca sottoclaveare** e si collegano al cuore. Il **pacemaker** **regolarizza il ritmo** nei disturbi di conduzione o di fibrillazione (passaggio elettrico non coordinato o scariche anomale, a volte trattate con cardioversione o cauterizzazione di piccoli punti). Il **defibrillatore** interviene su **aritmie o blocchi gravi** con una **scarica** che ripristina il ritmo.' },
         { tipo: 'verifica', testo: 'Il PDF indica il pacemaker anche per la **fibrillazione** e il defibrillatore per aritmie "o **blocchi** gravi".', testi: 'Nei testi il **pacemaker** serve soprattutto per ritmi **troppo lenti** e **blocchi** di conduzione. Il **defibrillatore** impiantabile interrompe le aritmie **rapide** pericolose, come la **fibrillazione ventricolare**.' },

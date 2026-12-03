@@ -140,7 +140,8 @@
         { tipo: 'p', testo: 'Ampio muscolo **triangolare** che avvolge la spalla. Ha **tre fasci** (posteriore, intermedio, anteriore) che originano da **spina della scapola**, **acromion** e **clavicola**, e si inseriscono sulla **tuberosità deltoidea** dell\'omero. È il **principale abduttore** del braccio, **dai 15° ai 90° e oltre**. I fasci anteriori partecipano a **flessione e intra-rotazione**, quelli posteriori a **estensione ed extra-rotazione**.' },
         { tipo: 'sottotitolo', testo: 'L\'articolazione scapolo-toracica' },
         { tipo: 'p', testo: 'È una **sinsarcosi**: **non** è un\'articolazione anatomica vera, perché **manca di capsula e cartilagine**. È uno **scorrimento meccanico** tra la fascia del **sottoscapolare** e la fascia del **dentato anteriore** (che si inserisce sul margine mediale della scapola e sulle coste). Una guaina connettivale protegge i due muscoli dallo sfregamento e permette alla scapola di muoversi sulla parete toracica.' },
-        { tipo: 'verifica', testo: 'Il PDF fa arrivare il dentato anteriore sulle **coste dalla 2ª alla 10ª**.', testi: 'Nei testi il dentato anteriore origina in genere dalle **prime 8–9 coste**.' }
+        { tipo: 'verifica', testo: 'Il PDF fa arrivare il dentato anteriore sulle **coste dalla 2ª alla 10ª**.', testi: 'Nei testi il dentato anteriore origina in genere dalle **prime 8–9 coste**.' },
+        { tipo: 'collegamento', testo: 'I nervi che comandano i muscoli della spalla vengono dal **plesso brachiale**: lo trovi nella sezione **Sistema nervoso**.', link: 'nervoso/teoria/4', etichetta: 'Sistema nervoso → Midollo spinale e plessi' }
       ]
     },
     {
@@ -183,6 +184,7 @@
           '**Articolazione radio-carpica** (**condiloartrosi**): tra l\'epifisi distale del **radio** (con il disco articolare) e le prime tre ossa della **fila prossimale del carpo**: **scafoide, semilunare, piramidale**. Scafoide e semilunare si articolano **con il radio**; il piramidale si articola **con il disco**, senza toccare l\'ulna.',
           '**Retinacolo dei flessori e tunnel carpale**: banda legamentosa trasversale robusta. Trasforma il solco carpale anteriore in un **canale osteofibroso**, il **tunnel carpale**, dove passano i **tendini dei muscoli flessori** e il **nervo mediano**.'
         ]},
+        { tipo: 'collegamento', testo: 'Che cosa succede quando il **nervo mediano** è compresso nel tunnel carpale: vedi la sezione **Sistema nervoso**.', link: 'nervoso/teoria/4', etichetta: 'Sistema nervoso → Midollo spinale e plessi' },
         { tipo: 'verifica', testo: 'Il PDF dice che il disco separa la testa dell\'ulna dalle "ossa del **tarso**/carpo".', testi: 'Al polso le ossa sono quelle del **carpo**. Il **tarso** è nel piede.' },
         { tipo: 'ricorda', testo: 'L\'**ulna non tocca il carpo**: tra le due c\'è il disco articolare. Con il radio si articolano **scafoide e semilunare**.' }
       ]

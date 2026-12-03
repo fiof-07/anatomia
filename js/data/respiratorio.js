@@ -160,6 +160,7 @@
         { tipo: 'p', testo: 'Il **pilastro laterale** manda espansioni tendinee verso i processi trasversi (o costiformi): forma **due arcate** per il passaggio del **grande psoas** (ileopsoas) e del **quadrato dei lombi**. Dietro, in questa zona, poggiano i **reni**: un dolore renale può essere confuso con un dolore muscolare.' },
         { tipo: 'sottotitolo', testo: 'Il nervo frenico e il singhiozzo' },
         { tipo: 'p', testo: 'Il diaframma è innervato dal **nervo frenico**. Se il nervo viene **irritato** o scarica in modo anomalo, per esempio per una **massa** o un **tumore** che lo raggiunge o lo comprime, il diaframma si contrae in modo **involontario**: è il **singhiozzo**. Tra i rimedi citati: bere o trattenere il respiro, accorgimenti posturali ed esercizi addominali non completamente sdraiati (per evitare il reflusso).' },
+        { tipo: 'collegamento', testo: 'Da dove nasce il **nervo frenico** (plesso cervicale, C3–C5) lo trovi nella sezione **Sistema nervoso**.', link: 'nervoso/teoria/4', etichetta: 'Sistema nervoso → Midollo spinale' },
         { tipo: 'ricorda', testo: 'Vena cava → **centro tendineo**. Aorta → **tra i pilastri mediali**. Esofago → **iato muscolare** (pilastro mediale). Le due aperture "tendinee" non si chiudono durante il respiro.' }
       ]
     },

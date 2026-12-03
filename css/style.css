@@ -35,6 +35,8 @@
   --c2: #c47a12; --c2-chiaro: #f7e3c4;
   --c3: #2b8a5a; --c3-chiaro: #d2eedf;
   --c4: #8a4fc0; --c4-chiaro: #e6d8f4;
+  --c5: #c23b7a; --c5-chiaro: #f6d6e6;
+  --c6: #0f8a96; --c6-chiaro: #cdeef1;
   --venoso: #2f5fc4; --venoso-chiaro: #d3def6;
   --arterioso: #c93434; --arterioso-chiaro: #f6d4d4;
   color-scheme: light dark;
@@ -68,6 +70,8 @@
     --c2: #e7a54a; --c2-chiaro: #45331a;
     --c3: #5cc28c; --c3-chiaro: #183a2a;
     --c4: #b98ae6; --c4-chiaro: #36264a;
+    --c5: #ec7fb2; --c5-chiaro: #45203a;
+    --c6: #4fc6d1; --c6-chiaro: #153a3e;
     --venoso: #7097f0; --venoso-chiaro: #22304f;
     --arterioso: #f07a7a; --arterioso-chiaro: #4a2426;
   }
@@ -285,6 +289,46 @@ img, svg { max-width: 100%; }
 .box-verifica { background: var(--verifica-sfondo); border-color: var(--verifica); }
 .box-verifica .box-titolo { color: var(--verifica); }
 .box-etichetta { font-weight: 600; color: var(--testo-tenue); }
+.box-collegamento { background: var(--superficie-2); border-color: var(--accento); }
+.box-collegamento .box-titolo { color: var(--accento); }
+.box-collegamento a { font-weight: 650; }
+
+/* Fonte dei contenuti (sezioni con integrazioni): 📘 dal tuo testo / ➕ integrazione */
+.badge-fonte {
+  display: inline-block; font-size: .78rem; font-weight: 650; line-height: 1.3; white-space: nowrap;
+  padding: .12rem .55rem; border-radius: 999px; border: 1px solid; vertical-align: middle;
+}
+.badge-testo { color: var(--c1); border-color: color-mix(in srgb, var(--c1) 45%, transparent); background: var(--c1-chiaro); }
+.badge-integrazione { color: var(--c3); border-color: color-mix(in srgb, var(--c3) 45%, transparent); background: var(--c3-chiaro); }
+.gruppo-fonte { margin: .9rem 0; }
+.gruppo-fonte > .badge-fonte { margin-bottom: .45rem; }
+.gruppo-integrazione {
+  border-left: 4px solid var(--c3); padding: .6rem .9rem .2rem; border-radius: 0 var(--raggio-piccolo) var(--raggio-piccolo) 0;
+  background: color-mix(in srgb, var(--c3-chiaro) 45%, transparent);
+}
+.gruppo-testo { border-left: 4px solid transparent; padding-left: .9rem; }
+.riga-badge { margin-bottom: .4rem; }
+.flashcard-fronte .badge-fonte { margin: .2rem auto 0; }
+.quiz-testa .badge-fonte { margin-left: .35rem; }
+.filtro-fonte { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
+.filtro-etichetta { font-weight: 650; color: var(--testo-tenue); }
+.esame-escludi { border-top: 1px dashed var(--bordo); padding-top: .6rem; margin-top: .3rem; }
+
+/* Tabelle nei capitoli */
+.tabella-wrap { overflow-x: auto; margin: 1rem 0; }
+.tabella { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tabella caption { text-align: left; font-weight: 700; margin-bottom: .4rem; }
+.tabella th, .tabella td { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid var(--bordo); }
+.tabella th { background: var(--superficie-2); font-weight: 700; }
+.tabella tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--superficie-2) 55%, transparent); }
+@media (max-width: 600px) {
+  .tabella, .tabella tbody, .tabella caption { display: block; width: 100%; }
+  .tabella thead { display: none; }
+  .tabella tr { display: block; padding: .5rem 0; border-bottom: 1px solid var(--bordo); }
+  .tabella td { display: block; border: 0; padding: .15rem 0 .15rem 8.2em; position: relative; min-height: 1.6em; }
+  .tabella td::before { content: attr(data-l); position: absolute; left: 0; width: 7.8em; font-weight: 650; color: var(--testo-tenue); }
+  .tabella tbody tr:nth-child(even) td { background: none; }
+}
 
 .btn-letto { margin-top: .6rem; }
 .btn-letto.fatto { background: var(--ok-sfondo); border-color: var(--ok); color: var(--ok); }
@@ -344,6 +388,10 @@ img, svg { max-width: 100%; }
 .diagramma [data-part].colore-2 { fill: var(--c2-chiaro); stroke: var(--c2); }
 .diagramma [data-part].colore-3 { fill: var(--c3-chiaro); stroke: var(--c3); }
 .diagramma [data-part].colore-4 { fill: var(--c4-chiaro); stroke: var(--c4); }
+.diagramma [data-part].colore-5 { fill: var(--c5-chiaro); stroke: var(--c5); }
+.diagramma [data-part].colore-6 { fill: var(--c6-chiaro); stroke: var(--c6); }
+.diagramma [data-part].tratto.colore-5 { fill: none; stroke: var(--c5); }
+.diagramma [data-part].tratto.colore-6 { fill: none; stroke: var(--c6); }
 .diagramma [data-part].venoso { fill: var(--venoso-chiaro); stroke: var(--venoso); }
 .diagramma [data-part].arterioso { fill: var(--arterioso-chiaro); stroke: var(--arterioso); }
 .diagramma [data-part].tratto.colore-1 { fill: none; stroke: var(--c1); }
@@ -395,6 +443,14 @@ img, svg { max-width: 100%; }
 .diagramma [data-part].stato-contratta { stroke-width: 7; filter: saturate(2.4) brightness(.88); }
 .diagramma [data-part].tratto.stato-piena { stroke: var(--arterioso); stroke-width: 9; filter: drop-shadow(0 0 4px var(--arterioso)); }
 .diagramma.in-animazione [data-part][class*="stato-"] { opacity: 1; }
+.diagramma [data-part].stato-acceso { stroke-width: 5; filter: drop-shadow(0 0 5px var(--accento)); }
+.diagramma [data-part].tratto.stato-acceso { stroke: var(--accento); }
+.diagramma [data-part].stato-rilassata { stroke-dasharray: 7 6; fill-opacity: .45; }
+.diagramma .pallino.liquor { fill: var(--c6); }
+.diagramma .pallino.impulso { fill: #e0a800; }
+.diagramma .vista-nascosta { display: none; }
+.diagramma .ns { vector-effect: non-scaling-stroke; }
+.diagramma .deco-testo.piccolo { font-size: 17px; }
 .diagramma .pallino.venoso { fill: var(--venoso); }
 .diagramma .pallino.arterioso { fill: var(--arterioso); }
 .diagramma .pallino.o2 { fill: var(--c3); }
@@ -457,7 +513,7 @@ img, svg { max-width: 100%; }
 
 .animazione { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--bordo); }
 .animazione-titolo { font-size: 1rem; margin-bottom: .5rem; }
-.animazione-scelta { font: inherit; padding: .4rem .6rem; border-radius: var(--raggio-piccolo); margin-bottom: .5rem; }
+.animazione-scelta { font: inherit; padding: .4rem .6rem; border-radius: var(--raggio-piccolo); margin-bottom: .5rem; max-width: 100%; }
 .animazione-pulsanti { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .btn-play { min-width: 110px; }
 .animazione-contatore { color: var(--testo-tenue); font-size: .9rem; margin-left: .3rem; font-variant-numeric: tabular-nums; }

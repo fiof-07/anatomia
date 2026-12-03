@@ -1,6 +1,7 @@
 # Parziale di Anatomia — sito di studio
 
-Sito statico per preparare il parziale di Anatomia. Tutti i contenuti vengono da `materiale/anatomia.pdf`.
+Sito statico per preparare il parziale di Anatomia. I contenuti vengono da `materiale/anatomia.pdf`;
+la sezione **Sistema nervoso** viene da `materiale/neuro.pdf`, con alcune integrazioni da altre fonti (vedi sotto).
 Funziona **offline**: niente installazioni, niente internet, niente librerie esterne.
 
 ## Come si apre
@@ -27,13 +28,13 @@ Se cambi browser o cancelli i dati di navigazione, riparti da zero.
 
 | Pagina | Indirizzo | A che cosa serve |
 |---|---|---|
-| Home | `#/` | Le 5 sezioni con la percentuale di completamento e gli strumenti |
-| Sezione | `#/digerente`, `#/arto-superiore`, `#/cardiovascolare`, `#/respiratorio`, `#/urinario` | Schede Teoria · Schemi · Flashcard · Quiz · Domande d'esame · Trappole |
-| Simulazione d'esame | `#/esame` | Scegli argomenti e 15/30/45 domande; timer con pausa; voto in trentesimi alla consegna, risultato per argomento e revisione con link alla teoria |
+| Home | `#/` | Le 6 sezioni con la percentuale di completamento e gli strumenti |
+| Sezione | `#/digerente`, `#/arto-superiore`, `#/cardiovascolare`, `#/respiratorio`, `#/urinario`, `#/nervoso` | Schede Teoria · Schemi · Flashcard · Quiz · Domande d'esame · Trappole |
+| Simulazione d'esame | `#/esame` | Scegli argomenti e 15/30/45 domande (puoi escludere le integrazioni ➕); timer con pausa; voto in trentesimi alla consegna, risultato per argomento e revisione con link alla teoria |
 | Ripasso mirato | `#/ripasso` | Domande sbagliate (quiz e simulazioni) e flashcard "Da ripassare" di ogni sezione |
 | Ricerca | barra in alto · `#/cerca/<termine>` | Cerca in glossario, teoria, flashcard e schemi; il link porta al punto giusto ed evidenzia il termine |
 | Glossario A–Z | `#/glossario` | Termini in grassetto della teoria, con la frase in cui compaiono |
-| Note del prof | `#/note` | Tutti i box "⚠️ Da verificare sul libro" |
+| Note del prof | `#/note` | Tutti i box "⚠️ Da verificare sul libro" e l'elenco delle fonti delle integrazioni |
 
 Indirizzi utili: `#/<sezione>/teoria/<n>?q=<termine>` apre il capitolo n (da 0) ed evidenzia il termine;
 `#/<sezione>/flashcard/<n>` apre il mazzo partendo dalla carta n.
@@ -57,10 +58,24 @@ manifest.webmanifest       nome e icone dell'app
 sw.js                      copia offline del sito (aumenta VERSIONE dopo ogni modifica)
 assets/svg/, assets/icone/ grafica statica (favicon, icone dell'app)
 materiale/anatomia.pdf     fonte dei contenuti
+materiale/neuro.pdf        fonte della sezione Sistema nervoso
 ```
 
 Le regole sui contenuti (solo dal PDF, box "Da verificare", stile, schemi) e il formato completo dei dati
 sono in **`CLAUDE.md`**.
+
+## Sistema nervoso: 📘 testo e ➕ integrazioni
+
+Solo in questa sezione il testo del corso è completato con argomenti presi da altre fonti
+(nervi cranici, meningi, lobi, glia, potenziale d'azione, vie nervose, simpatico e parasimpatico, neuroingegneria…).
+
+- Ogni blocco di teoria ha un'etichetta: **📘 Dal tuo testo** oppure **➕ Integrazione**. Lo stesso vale per flashcard, quiz, domande d'esame e trappole.
+- In alto nella sezione c'è un filtro: **Tutto** oppure **📘 Solo il mio testo**. La scelta viene ricordata.
+- Nella simulazione d'esame puoi spuntare **"Escludi le integrazioni ➕"**.
+- Le fonti usate sono elencate nella pagina **Note del prof**.
+
+Per segnare un nuovo elemento come integrazione aggiungi `fonte: 'integrazione'`
+(nel file è abbreviato in `fonte: INT`). Senza il campo vale "dal tuo testo".
 
 ## Come aggiungere domande
 

@@ -17,6 +17,8 @@
   function pezzi(b) {
     if (b.tipo === 'lista') return b.voci || [];
     if (b.tipo === 'verifica') return [b.testo, b.testi].filter(Boolean);
+    if (b.tipo === 'tabella') return [(b.titolo ? b.titolo + ': ' : '') + b.intestazioni.join(' · ')].concat(b.righe.map(function (r) { return r.join(' · ') + '.'; }));
+    if (b.tipo === 'collegamento') return [];
     return b.testo ? [b.testo] : [];
   }
 
@@ -94,7 +96,8 @@
               if (!terminoValido(termine)) continue;
               var chiave = norm(termine);
               if (!gloss[chiave]) {
-                gloss[chiave] = { termine: maiuscola(termine), chiave: chiave, definizione: frase(t, m[1]), arg: arg, cap: ci, sezioni: [arg.id] };
+                gloss[chiave] = { termine: maiuscola(termine), chiave: chiave, definizione: frase(t, m[1]), arg: arg, cap: ci, sezioni: [arg.id],
+                  integrazione: !!arg.integrazioni && A.util.eIntegrazione(b, cap.fonte) };
               } else if (gloss[chiave].sezioni.indexOf(arg.id) < 0) {
                 gloss[chiave].sezioni.push(arg.id);
               }
